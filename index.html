@@ -5,10 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>दैनिक कोकणसाद — ई-पेपर</title>
 
+  <!-- Font Awesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- jsPDF for Client-Side PDF Download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <style>
     :root {
       --primary: #b91c1c;
       --primary-dark: #991b1b;
+      --dark: #0f172a;
+      --dark-soft: #1e293b;
       --bg: #e2e8f0;
       --surface: #ffffff;
       --text: #0f172a;
@@ -16,72 +23,123 @@
       --border: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 95px; }
 
     /* Top Header */
     header {
-      background: var(--surface); border-bottom: 2px solid var(--primary);
-      position: sticky; top: 0; z-index: 50; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      background: var(--surface); border-bottom: 3px solid var(--primary);
+      position: sticky; top: 0; z-index: 60; box-shadow: 0 3px 12px rgba(0,0,0,0.08);
     }
     .header-top {
-      max-width: 1100px; margin: 0 auto; padding: 10px 14px;
+      max-width: 1140px; margin: 0 auto; padding: 10px 14px;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 20px; color: var(--primary); letter-spacing: 0.3px; }
-    .brand small { display: block; font-size: 12px; color: var(--muted); }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 8px; background: var(--primary); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; color: var(--primary); letter-spacing: 0.2px; line-height: 1.2; }
+    .brand small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
 
     .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .input-wrap {
+      display: inline-flex; align-items: center; gap: 6px; background: #f8fafc;
+      border: 1px solid var(--border); border-radius: 7px; padding: 0 8px;
+    }
+    .input-wrap i { color: var(--primary); font-size: 13px; }
     select, input[type="date"] {
-      padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px;
-      font-size: 13px; background: #fff; color: var(--text); font-weight: 600;
+      padding: 7px 4px; border: none; background: transparent;
+      font-size: 13px; color: var(--text); font-weight: 600; outline: none;
     }
+
     .btn {
-      padding: 7px 12px; border: 1px solid var(--border); border-radius: 6px;
+      padding: 7px 12px; border: 1px solid var(--border); border-radius: 7px;
       background: #fff; color: var(--text); font-size: 13px; font-weight: 600;
-      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
     }
+    .btn:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
     .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
     .btn-whatsapp { background: #16a34a; color: #fff; border-color: #16a34a; }
+    .btn-pdf { background: #dc2626; color: #fff; border-color: #dc2626; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Page Nav & Thumbnails */
+    /* Dark Toolbar */
     .nav-bar {
-      background: #0f172a; color: #fff; padding: 8px 14px;
-      display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: var(--dark); color: #fff; padding: 8px 12px;
+      display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap;
     }
-    .nav-bar .btn { background: #1e293b; color: #fff; border-color: #334155; }
+    .nav-bar .btn {
+      background: var(--dark-soft); color: #fff; border-color: #334155; padding: 6px 12px; font-size: 12.5px;
+    }
     .nav-bar .btn.active-mode { background: var(--primary); border-color: var(--primary); }
+    .nav-bar .btn-pdf { background: #b91c1c; border-color: #ef4444; }
+    .page-badge {
+      background: rgba(255,255,255,0.1); padding: 5px 12px; border-radius: 20px;
+      font-size: 12.5px; font-weight: 700; min-width: 96px; text-align: center;
+    }
 
+    /* Thumbnails Strip */
     .thumb-bar {
-      max-width: 1100px; margin: 10px auto 0; padding: 0 12px;
+      max-width: 1140px; margin: 10px auto 0; padding: 4px 12px;
       display: flex; gap: 8px; overflow-x: auto; scrollbar-width: thin;
     }
     .thumb-card {
       min-width: 68px; background: #fff; border: 2px solid transparent;
-      border-radius: 6px; padding: 3px; text-align: center; cursor: pointer;
+      border-radius: 7px; padding: 3px; text-align: center; cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06); transition: 0.15s;
     }
-    .thumb-card.active { border-color: var(--primary); }
-    .thumb-card img { width: 58px; height: 78px; object-fit: cover; display: block; margin: 0 auto; border-radius: 3px; }
-    .thumb-card span { font-size: 11px; font-weight: 700; display: block; margin-top: 2px; }
+    .thumb-card:hover { border-color: #94a3b8; }
+    .thumb-card.active { border-color: var(--primary); background: #fef2f2; }
+    .thumb-card img { width: 58px; height: 78px; object-fit: cover; display: block; margin: 0 auto; border-radius: 4px; background: #f1f5f9; }
+    .thumb-card span { font-size: 11px; font-weight: 700; display: block; margin-top: 3px; color: var(--text); }
 
     /* Main Reader Container */
     .reader-container {
-      max-width: 960px; margin: 14px auto; padding: 0 10px;
+      max-width: 980px; margin: 12px auto; padding: 0 10px; position: relative;
     }
     .page-wrapper {
-      background: #fff; border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+      background: #fff; border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.1);
       margin-bottom: 18px; overflow: hidden; position: relative;
     }
     .page-header-strip {
-      background: #f8fafc; padding: 6px 12px; border-bottom: 1px solid var(--border);
+      background: #f8fafc; padding: 7px 14px; border-bottom: 1px solid var(--border);
       display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted);
     }
     .page-canvas-wrap {
-      position: relative; width: 100%; line-height: 0; user-select: none;
+      position: relative; width: 100%; line-height: 0; user-select: none; background: #f8fafc; min-height: 280px;
     }
-    .page-canvas-wrap img {
+    .page-canvas-wrap img.main-page-img {
       width: 100%; height: auto; display: block;
+    }
+
+    /* Floating Circular Next / Prev Buttons on Page */
+    .float-nav-btn {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 25;
+      width: 46px; height: 46px; border-radius: 50%;
+      background: rgba(15, 23, 42, 0.72); color: #fff; border: 2px solid rgba(255,255,255,0.85);
+      display: flex; align-items: center; justify-content: center; font-size: 18px;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: 0.2s;
+    }
+    .float-nav-btn:hover:not(:disabled) {
+      background: var(--primary); transform: translateY(-50%) scale(1.08);
+    }
+    .float-nav-btn:disabled { opacity: 0.2; cursor: not-allowed; }
+    .float-prev { left: 12px; }
+    .float-next { right: 12px; }
+
+    /* Standalone Ad Slide */
+    .ad-slide-body {
+      padding: 18px 14px; text-align: center; background: #f8fafc;
+      min-height: 360px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    }
+    .ad-slide-body img {
+      max-width: 100%; max-height: 75vh; height: auto; border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.12); display: block; margin: 0 auto;
+    }
+    .ad-cta-hint {
+      margin-top: 12px; font-size: 12.5px; color: var(--primary); font-weight: 600;
+      display: inline-flex; align-items: center; gap: 6px;
     }
 
     /* Clickable News Clip Overlays */
@@ -90,42 +148,34 @@
       transition: background 0.15s, border-color 0.15s;
     }
     .clip-box:hover {
-      background: rgba(185, 28, 28, 0.14);
-      border-color: rgba(185, 28, 28, 0.75);
+      background: rgba(185, 28, 28, 0.15);
+      border-color: rgba(185, 28, 28, 0.8);
     }
-
-    /* In-Page Custom Ad */
-    .inpage-ad-wrap {
-      margin: 16px auto; text-align: center; background: #fff;
-      padding: 8px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-    .inpage-ad-wrap small { display: block; font-size: 10px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
-    .inpage-ad-wrap img { max-width: 100%; height: auto; border-radius: 6px; display: block; margin: 0 auto; }
 
     /* Bottom Sticky Banner Ad */
     #bottomBannerAd {
       display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
-      background: rgba(15, 23, 42, 0.92); padding: 6px 10px; text-align: center;
-      box-shadow: 0 -2px 12px rgba(0,0,0,0.2);
+      background: rgba(15, 23, 42, 0.94); padding: 6px 10px; text-align: center;
+      box-shadow: 0 -2px 14px rgba(0,0,0,0.25);
     }
     #bottomBannerAd img { max-height: 64px; max-width: calc(100% - 36px); border-radius: 4px; vertical-align: middle; }
     .ad-close-btn {
-      position: absolute; top: -12px; right: 10px; background: #0f172a; color: #fff;
+      position: absolute; top: -12px; right: 10px; background: var(--dark); color: #fff;
       border: 2px solid #fff; border-radius: 50%; width: 26px; height: 26px;
-      font-size: 14px; font-weight: bold; cursor: pointer; line-height: 1;
+      font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
 
     /* Modals (News Clip Zoom & Popup Ad) */
     .modal-backdrop {
       display: none; position: fixed; inset: 0; z-index: 100;
-      background: rgba(15, 23, 42, 0.82); padding: 16px;
+      background: rgba(15, 23, 42, 0.84); padding: 14px;
       align-items: center; justify-content: center; overflow-y: auto;
     }
     .modal-backdrop.open { display: flex; }
     .modal-card {
       background: #fff; border-radius: 10px; max-width: 780px; width: 100%;
       max-height: 92vh; display: flex; flex-direction: column; overflow: hidden;
-      position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      position: relative; box-shadow: 0 10px 30px rgba(0,0,0,0.35);
     }
     .modal-header {
       padding: 10px 14px; background: #f8fafc; border-bottom: 1px solid var(--border);
@@ -137,13 +187,24 @@
     .modal-body img { max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
 
     /* Popup Ad Modal */
-    .popup-ad-box {
-      position: relative; max-width: 440px; width: 100%; text-align: center;
-    }
-    .popup-ad-box img { max-width: 100%; max-height: 80vh; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+    .popup-ad-box { position: relative; max-width: 440px; width: 100%; text-align: center; }
+    .popup-ad-box img { max-width: 100%; max-height: 80vh; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.45); }
 
     .empty-state {
-      background: #fff; padding: 40px 20px; text-align: center; border-radius: 10px; color: var(--muted);
+      background: #fff; padding: 45px 20px; text-align: center; border-radius: 10px; color: var(--muted);
+    }
+
+    /* Mobile Adjustments */
+    @media (max-width: 640px) {
+      .header-top { padding: 8px 10px; }
+      .brand h1 { font-size: 17px; }
+      .controls { width: 100%; justify-content: space-between; }
+      .input-wrap { flex: 1; }
+      select, input[type="date"] { width: 100%; font-size: 12px; }
+      .float-nav-btn { width: 38px; height: 38px; font-size: 15px; }
+      .float-prev { left: 6px; }
+      .float-next { right: 6px; }
+      .nav-bar .btn span { display: none; }
     }
   </style>
 </head>
@@ -153,23 +214,39 @@
   <header>
     <div class="header-top">
       <div class="brand">
+        <div class="brand-icon"><i class="fa-solid fa-newspaper"></i></div>
         <div>
           <h1 id="paperTitle">दैनिक कोकणसाद</h1>
-          <small id="issueSubtitle">लोड होत आहे...</small>
+          <small id="issueSubtitle"><i class="fa-solid fa-spinner fa-spin"></i> लोड होत आहे...</small>
         </div>
       </div>
 
       <div class="controls">
-        <select id="editionSelect" onchange="onEditionChange()"></select>
-        <input type="date" id="datePicker" onchange="onDateChange()" />
+        <div class="input-wrap">
+          <i class="fa-solid fa-layer-group"></i>
+          <select id="editionSelect" onchange="onEditionChange()"></select>
+        </div>
+        <div class="input-wrap">
+          <i class="fa-regular fa-calendar-days"></i>
+          <input type="date" id="datePicker" onchange="onDateChange()" />
+        </div>
       </div>
     </div>
 
     <div class="nav-bar">
-      <button class="btn" id="prevBtn" onclick="goPage(-1)">⬅ मागील पान</button>
-      <span id="pageCounter" style="font-size:13px; font-weight:700;">पान 1 / 1</span>
-      <button class="btn" id="nextBtn" onclick="goPage(1)">पुढील पान ➡</button>
-      <button class="btn" id="viewModeBtn" onclick="toggleViewMode()">📜 सर्व पाने</button>
+      <button class="btn" id="prevBtn" onclick="goSlide(-1)">
+        <i class="fa-solid fa-chevron-left"></i> <span>मागील</span>
+      </button>
+      <span id="pageCounter" class="page-badge">पान 1 / 1</span>
+      <button class="btn" id="nextBtn" onclick="goSlide(1)">
+        <span>पुढील</span> <i class="fa-solid fa-chevron-right"></i>
+      </button>
+      <button class="btn" id="viewModeBtn" onclick="toggleViewMode()" title="सर्व पाने एकत्र पहा">
+        <i class="fa-solid fa-scroll"></i> <span>सर्व पाने</span>
+      </button>
+      <button class="btn btn-pdf" id="pdfDownloadBtn" onclick="downloadFullPdf()" title="जाहिरातींशिवाय पूर्ण PDF डाउनलोड करा">
+        <i class="fa-solid fa-file-pdf"></i> <span>PDF</span>
+      </button>
     </div>
   </header>
 
@@ -178,23 +255,26 @@
 
   <!-- Main Reader -->
   <main class="reader-container" id="readerContainer">
-    <div class="empty-state">ई-पेपर लोड होत आहे...</div>
+    <div class="empty-state">
+      <i class="fa-solid fa-spinner fa-spin fa-2x" style="color:var(--primary); margin-bottom:10px;"></i>
+      <div>ई-पेपर लोड होत आहे...</div>
+    </div>
   </main>
 
   <!-- ==================== NEWS CLIP MODAL ==================== -->
   <div class="modal-backdrop" id="clipModal" onclick="if(event.target===this) closeClipModal()">
     <div class="modal-card">
       <div class="modal-header">
-        <strong style="font-size:14px;">📰 बातमी वाचा व शेअर करा</strong>
+        <strong style="font-size:14px;"><i class="fa-solid fa-scissors" style="color:var(--primary);"></i> बातमी वाचा व शेअर करा</strong>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-whatsapp" onclick="shareClip()">📤 शेअर करा</button>
-          <button class="btn btn-primary" onclick="downloadClip()">⬇️ डाउनलोड</button>
-          <button class="btn" onclick="copyClipLink()">🔗 लिंक</button>
-          <button class="btn" onclick="closeClipModal()">✕ बंद</button>
+          <button class="btn btn-whatsapp" onclick="shareClip()"><i class="fa-brands fa-whatsapp"></i> शेअर</button>
+          <button class="btn btn-primary" onclick="downloadClip()"><i class="fa-solid fa-download"></i> डाउनलोड</button>
+          <button class="btn" onclick="copyClipLink()"><i class="fa-solid fa-link"></i> लिंक</button>
+          <button class="btn" onclick="closeClipModal()"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
       <div class="modal-body">
-        <p id="clipLoadingMsg" style="color:#64748b;">बातमी तयार होत आहे...</p>
+        <p id="clipLoadingMsg" style="color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> बातमी तयार होत आहे...</p>
         <img id="clipResultImg" style="display:none;" alt="News Clip" />
       </div>
     </div>
@@ -203,39 +283,43 @@
   <!-- ==================== POPUP AD MODAL ==================== -->
   <div class="modal-backdrop" id="popupAdModal" onclick="if(event.target===this) closePopupAd()">
     <div class="popup-ad-box">
-      <button class="ad-close-btn" style="top:-14px; right:-10px; width:32px; height:32px;" onclick="closePopupAd()">✕</button>
+      <button class="ad-close-btn" style="top:-14px; right:-10px; width:32px; height:32px;" onclick="closePopupAd()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
       <div id="popupAdContent"></div>
     </div>
   </div>
 
   <!-- ==================== BOTTOM BANNER AD ==================== -->
   <div id="bottomBannerAd">
-    <button class="ad-close-btn" onclick="document.getElementById('bottomBannerAd').style.display='none'">✕</button>
+    <button class="ad-close-btn" onclick="document.getElementById('bottomBannerAd').style.display='none'">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
     <div id="bottomBannerContent"></div>
   </div>
 
 <script>
   /* ================= CONFIGURATION ================= */
   const PAPER_NAME = "दैनिक कोकणसाद";
-  const WATERMARK_SUBTEXT = "ई-पेपर आवृत्ती";
   /* ================================================= */
 
   let masterIndex = [];      // data/index.json
   let currentIssue = null;   // सध्या उघडलेला अंक
-  let currentPageIdx = 0;    // 0-based index
-  let scrollAllMode = false; // false = Single Page, true = All Pages Vertical
+  let slides = [];           // [{ type: 'page', data: pageObj } | { type: 'ad', data: adObj }]
+  let currentSlideIdx = 0;   // 0-based index in slides[]
+  let scrollAllMode = false; // false = Single Slide, true = All Vertical
   let adsData = null;        // data/ads.json
+  let verifiedInPageAds = []; // फक्त प्रत्यक्षात अस्तित्वात असलेल्या In-Page जाहिराती
+
   let activeClipBlob = null;
   let activeClipUrl = "";
   let activeClipMeta = null;
-
-  const archiveCache = {};   // महिन्याच्या JSON फाईल्स मेमरीमध्ये कॅश करण्यासाठी
+  const archiveCache = {};
 
   /* ================= INITIALIZATION ================= */
   (async function init() {
     document.getElementById("paperTitle").textContent = PAPER_NAME;
 
-    // Ads आणि Master Index समांतर (Parallel) लोड करा
     const [adsRes, idxRes] = await Promise.allSettled([
       fetchJson(`data/ads.json?t=${Date.now()}`),
       fetchJson(`data/index.json?t=${Date.now()}`)
@@ -243,7 +327,7 @@
 
     if (adsRes.status === "fulfilled" && adsRes.value) {
       adsData = adsRes.value;
-      initBottomAndPopupAds();
+      await prepareVerifiedAds();
     }
 
     if (idxRes.status === "fulfilled" && Array.isArray(idxRes.value)) {
@@ -251,7 +335,7 @@
       populateEditionDropdown();
     }
 
-    // URL मध्ये Deep Link (?date=...&cat=...&page=...&clip=...) आहे का तपासा
+    // URL Deep Link (?date=...&cat=...&page=...&clip=...)
     const params = new URLSearchParams(location.search);
     const reqDate = params.get("date");
     const reqCat = params.get("cat") || "main";
@@ -264,19 +348,87 @@
       await loadLatestIssue();
     }
 
-    // Deep link वरून थेट पान व बातमी उघडणे
     if (currentIssue && !isNaN(reqPage) && reqPage >= 1 && reqPage <= currentIssue.pages.length) {
-      currentPageIdx = reqPage - 1;
-      renderReader();
-      if (reqClip !== null) {
-        const clipIdx = parseInt(reqClip, 10);
-        const pageObj = currentIssue.pages[currentPageIdx];
-        if (pageObj.clips && pageObj.clips[clipIdx]) {
-          openClipModal(pageObj, pageObj.clips[clipIdx], clipIdx);
+      const targetSlideIdx = slides.findIndex(s => s.type === "page" && s.data.page_number === reqPage);
+      if (targetSlideIdx !== -1) {
+        currentSlideIdx = targetSlideIdx;
+        renderReader();
+        if (reqClip !== null) {
+          const clipIdx = parseInt(reqClip, 10);
+          const pageObj = slides[targetSlideIdx].data;
+          if (pageObj.clips && pageObj.clips[clipIdx]) {
+            openClipModal(pageObj, pageObj.clips[clipIdx], clipIdx);
+          }
         }
       }
     }
   })();
+
+  // Keyboard Arrow Navigation
+  document.addEventListener("keydown", (e) => {
+    if (document.querySelector(".modal-backdrop.open")) return;
+    if (e.key === "ArrowRight") goSlide(1);
+    if (e.key === "ArrowLeft") goSlide(-1);
+  });
+
+  /* ================= IMAGE EXISTENCE CHECK (NO BROKEN/BLANK ADS) ================= */
+  function checkImageExists(url) {
+    return new Promise((resolve) => {
+      if (!url) return resolve(false);
+      const img = new Image();
+      img.onload = () => resolve(img.naturalWidth > 0);
+      img.onerror = () => resolve(false);
+      img.src = url;
+    });
+  }
+
+  async function prepareVerifiedAds() {
+    if (!adsData) return;
+    const v = adsData.updated_at || 1;
+
+    // 1. In-Page Ads: फक्त ज्या इमेजेस प्रत्यक्षात लोड होतात त्याच ठेवा
+    if (Array.isArray(adsData.in_page)) {
+      const activeList = adsData.in_page.filter(a => a.active && a.image);
+      const checks = await Promise.all(
+        activeList.map(async (ad) => {
+          const ok = await checkImageExists(`${ad.image}?v=${v}`);
+          return ok ? ad : null;
+        })
+      );
+      verifiedInPageAds = checks.filter(Boolean);
+    }
+
+    // 2. Bottom Banner Ad
+    if (adsData.bottom_banner && adsData.bottom_banner.active && adsData.bottom_banner.image) {
+      const ok = await checkImageExists(`${adsData.bottom_banner.image}?v=${v}`);
+      if (ok) {
+        const el = createAdElement(adsData.bottom_banner, "");
+        if (el) {
+          document.getElementById("bottomBannerContent").appendChild(el);
+          document.getElementById("bottomBannerAd").style.display = "block";
+        }
+      }
+    }
+
+    // 3. Popup Ad
+    const p = adsData.popup;
+    if (p && p.active && p.image) {
+      const lastClosed = Number(localStorage.getItem("epaper_popup_closed_at") || 0);
+      const repeatMs = (p.repeat_minutes || 30) * 60 * 1000;
+      if (Date.now() - lastClosed >= repeatMs) {
+        const ok = await checkImageExists(`${p.image}?v=${v}`);
+        if (ok) {
+          setTimeout(() => {
+            const el = createAdElement(p, "");
+            if (el) {
+              document.getElementById("popupAdContent").appendChild(el);
+              document.getElementById("popupAdModal").classList.add("open");
+            }
+          }, (p.delay_seconds ?? 5) * 1000);
+        }
+      }
+    }
+  }
 
   /* ================= DATA LOADING ================= */
   async function fetchJson(url) {
@@ -317,47 +469,69 @@
       archiveCache[monthKey] = await fetchJson(`data/archive/${monthKey}.json?t=${Date.now()}`);
     }
     const monthData = archiveCache[monthKey];
-    if (!monthData) {
-      return showEmpty(`${formatDateMr(dateStr)} चा अंक उपलब्ध नाही.`);
-    }
+    if (!monthData) return showEmpty(`${formatDateMr(dateStr)} चा अंक उपलब्ध नाही.`);
 
     const targetId = `${dateStr}_${catId}`;
     let found = monthData[targetId];
-
-    // जर निवडलेल्या कॅटेगरीचा अंक त्या तारखेला नसेल, तर त्याच तारखेचा कोणताही उपलब्ध अंक दाखवा
     if (!found) {
       const anyKey = Object.keys(monthData).find(k => k.startsWith(dateStr + "_"));
       if (anyKey) found = monthData[anyKey];
     }
 
-    if (found) {
-      setIssue(found);
-    } else {
-      showEmpty(`${formatDateMr(dateStr)} चा अंक उपलब्ध नाही.`);
+    if (found) setIssue(found);
+    else showEmpty(`${formatDateMr(dateStr)} चा अंक उपलब्ध नाही.`);
+  }
+
+  function buildSlidesWithAds(pages) {
+    const totalPages = pages.length;
+    const adAfterPageMap = {};
+
+    if (verifiedInPageAds.length && totalPages >= 1) {
+      // शेवटची अ‍ॅक्टिव्ह जाहिरात नेहमी शेवटच्या पानानंतर
+      adAfterPageMap[totalPages] = verifiedInPageAds[verifiedInPageAds.length - 1];
+
+      // उरलेल्या जाहिराती मधल्या पानांमध्ये समान अंतरावर
+      const middleAds = verifiedInPageAds.slice(0, -1);
+      if (middleAds.length && totalPages > 1) {
+        const step = totalPages / (middleAds.length + 1);
+        middleAds.forEach((ad, i) => {
+          let targetPage = Math.max(1, Math.min(totalPages - 1, Math.round(step * (i + 1))));
+          while (adAfterPageMap[targetPage] && targetPage < totalPages - 1) targetPage++;
+          if (!adAfterPageMap[targetPage]) adAfterPageMap[targetPage] = ad;
+        });
+      }
     }
+
+    const built = [];
+    pages.forEach((p) => {
+      built.push({ type: "page", data: p });
+      if (adAfterPageMap[p.page_number]) {
+        built.push({ type: "ad", data: adAfterPageMap[p.page_number] });
+      }
+    });
+    return built;
   }
 
   function setIssue(issue) {
     currentIssue = issue;
-    currentPageIdx = 0;
+    slides = buildSlidesWithAds(issue.pages || []);
+    currentSlideIdx = 0;
+
     document.getElementById("datePicker").value = issue.date;
     const sel = document.getElementById("editionSelect");
-    if ([...sel.options].some(o => o.value === issue.cat_id)) {
-      sel.value = issue.cat_id;
-    }
+    if ([...sel.options].some(o => o.value === issue.cat_id)) sel.value = issue.cat_id;
+
     document.getElementById("issueSubtitle").textContent =
       `${issue.cat_name} • ${formatDateMr(issue.date)} (${getMarathiWeekday(issue.date)})`;
+
     renderThumbnails();
     renderReader();
   }
 
   async function onEditionChange() {
     const catId = document.getElementById("editionSelect").value;
-    // निवडलेल्या विशेषांकाचा सर्वात ताजा अंक शोधा
     const latestOfCat = masterIndex.find(i => i.cat_id === catId);
-    if (latestOfCat) {
-      await loadIssueByDate(latestOfCat.date, catId);
-    }
+    if (latestOfCat) await loadIssueByDate(latestOfCat.date, catId);
   }
 
   async function onDateChange() {
@@ -366,108 +540,132 @@
     if (dateVal) await loadIssueByDate(dateVal, catId);
   }
 
-  /* ================= RENDER READER & IN-PAGE ADS ================= */
-  function getInPageAdsMap(totalPages) {
-    // Active in-page ads काढा
-    const map = {}; // { pageNumber: adObj }
-    if (!adsData || !Array.isArray(adsData.in_page)) return map;
-    const activeAds = adsData.in_page.filter(a => a.active && a.image);
-    if (!activeAds.length || totalPages < 1) return map;
-
-    // शेवटची अ‍ॅक्टिव्ह जाहिरात नेहमी शेवटच्या पानानंतर
-    const lastAd = activeAds[activeAds.length - 1];
-    map[totalPages] = lastAd;
-
-    // उरलेल्या जाहिराती मधल्या पानांमध्ये समान अंतरावर
-    const middleAds = activeAds.slice(0, -1);
-    if (middleAds.length && totalPages > 1) {
-      const step = totalPages / (middleAds.length + 1);
-      middleAds.forEach((ad, i) => {
-        let targetPage = Math.max(1, Math.min(totalPages - 1, Math.round(step * (i + 1))));
-        while (map[targetPage] && targetPage < totalPages - 1) targetPage++;
-        if (!map[targetPage]) map[targetPage] = ad;
-      });
-    }
-    return map;
-  }
-
+  /* ================= RENDER THUMBNAILS & READER ================= */
   function renderThumbnails() {
     const bar = document.getElementById("thumbBar");
     if (!currentIssue || !currentIssue.pages.length) { bar.innerHTML = ""; return; }
     const v = currentIssue.updated_at || 1;
-    bar.innerHTML = currentIssue.pages.map((p, idx) => `
-      <div class="thumb-card ${idx === currentPageIdx ? "active" : ""}" onclick="selectPage(${idx})">
-        <img src="${p.thumb_url || p.image_url}?v=${v}" loading="lazy" alt="पान ${p.page_number}" />
-        <span>पान ${p.page_number}</span>
-      </div>
-    `).join("");
+
+    bar.innerHTML = currentIssue.pages.map((p) => {
+      const slideIdx = slides.findIndex(s => s.type === "page" && s.data.page_number === p.page_number);
+      const isActive = slideIdx === currentSlideIdx;
+      return `
+        <div class="thumb-card ${isActive ? "active" : ""}" data-slide="${slideIdx}" onclick="selectSlide(${slideIdx})">
+          <img src="${p.thumb_url || p.image_url}?v=${v}" loading="lazy" alt="पान ${p.page_number}"
+               onerror="this.onerror=null; this.src='${p.image_url}?v=${v}';" />
+          <span>पान ${p.page_number}</span>
+        </div>
+      `;
+    }).join("");
   }
 
   function renderReader() {
     const container = document.getElementById("readerContainer");
-    if (!currentIssue || !currentIssue.pages.length) return;
+    if (!slides.length) return;
 
-    const total = currentIssue.pages.length;
-    const inPageMap = getInPageAdsMap(total);
+    const totalNewsPages = currentIssue.pages.length;
+    const activeSlide = slides[currentSlideIdx];
     const v = currentIssue.updated_at || 1;
 
-    document.getElementById("pageCounter").textContent = `पान ${currentPageIdx + 1} / ${total}`;
-    document.getElementById("prevBtn").disabled = scrollAllMode || currentPageIdx <= 0;
-    document.getElementById("nextBtn").disabled = scrollAllMode || currentPageIdx >= total - 1;
+    if (scrollAllMode) {
+      document.getElementById("pageCounter").textContent = `एकूण ${totalNewsPages} पाने`;
+    } else if (activeSlide.type === "page") {
+      document.getElementById("pageCounter").textContent = `पान ${activeSlide.data.page_number} / ${totalNewsPages}`;
+    } else {
+      document.getElementById("pageCounter").innerHTML = `<i class="fa-solid fa-bullhorn"></i> जाहिरात`;
+    }
+
+    document.getElementById("prevBtn").disabled = scrollAllMode || currentSlideIdx <= 0;
+    document.getElementById("nextBtn").disabled = scrollAllMode || currentSlideIdx >= slides.length - 1;
 
     // थंबनेल अ‍ॅक्टिव्ह अपडेट
-    document.querySelectorAll(".thumb-card").forEach((el, i) => {
-      el.classList.toggle("active", i === currentPageIdx);
+    document.querySelectorAll(".thumb-card").forEach((el) => {
+      el.classList.toggle("active", Number(el.dataset.slide) === currentSlideIdx);
     });
 
-    const pagesToRender = scrollAllMode ? currentIssue.pages : [currentIssue.pages[currentPageIdx]];
+    const slidesToRender = scrollAllMode ? slides : [activeSlide];
     container.innerHTML = "";
 
-    pagesToRender.forEach(pageObj => {
+    slidesToRender.forEach((slide) => {
       const wrap = document.createElement("div");
       wrap.className = "page-wrapper";
 
-      const clipsHtml = (pageObj.clips || []).map((c, cIdx) => `
-        <div class="clip-box"
-             title="बातमी वाचण्यासाठी क्लिक करा"
-             style="left:${c.x}%; top:${c.y}%; width:${c.width}%; height:${c.height}%;"
-             data-page="${pageObj.page_number}" data-clip="${cIdx}">
-        </div>
-      `).join("");
+      // Floating Circular Next/Prev Buttons (फक्त Single Page मोडमध्ये)
+      const floatButtonsHtml = !scrollAllMode ? `
+        <button class="float-nav-btn float-prev" onclick="goSlide(-1)" ${currentSlideIdx <= 0 ? "disabled" : ""} title="मागील">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+        <button class="float-nav-btn float-next" onclick="goSlide(1)" ${currentSlideIdx >= slides.length - 1 ? "disabled" : ""} title="पुढील">
+          <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      ` : "";
 
-      wrap.innerHTML = `
-        <div class="page-header-strip">
-          <span><strong>पान ${pageObj.page_number}</strong> / ${total}</span>
-          <span>${(pageObj.clips && pageObj.clips.length) ? "💡 कोणत्याही बातमीवर क्लिक करून झूम करा" : ""}</span>
-        </div>
-        <div class="page-canvas-wrap">
-          <img src="${pageObj.image_url}?v=${v}" alt="पान ${pageObj.page_number}" />
-          ${clipsHtml}
-        </div>
-      `;
+      if (slide.type === "page") {
+        const pageObj = slide.data;
+        const clipsHtml = (pageObj.clips || []).map((c, cIdx) => `
+          <div class="clip-box"
+               title="बातमी वाचण्यासाठी क्लिक करा"
+               style="left:${c.x}%; top:${c.y}%; width:${c.width}%; height:${c.height}%;"
+               data-clip="${cIdx}">
+          </div>
+        `).join("");
 
-      // क्लिक इव्हेंट्स जोडा
-      wrap.querySelectorAll(".clip-box").forEach(box => {
-        box.onclick = () => {
-          const cIdx = parseInt(box.dataset.clip, 10);
-          openClipModal(pageObj, pageObj.clips[cIdx], cIdx);
-        };
-      });
+        wrap.innerHTML = `
+          <div class="page-header-strip">
+            <span><i class="fa-regular fa-file-lines"></i> <strong>पान ${pageObj.page_number}</strong> / ${totalNewsPages}</span>
+            <span>${(pageObj.clips && pageObj.clips.length) ? '<i class="fa-solid fa-magnifying-glass-plus"></i> बातमीवर क्लिक करून झूम करा' : ""}</span>
+          </div>
+          <div class="page-canvas-wrap">
+            ${floatButtonsHtml}
+            <img class="main-page-img" src="${pageObj.image_url}?v=${v}" alt="पान ${pageObj.page_number}"
+                 onerror="this.onerror=null; this.src='${pageObj.thumb_url || ""}?v=${v}';" />
+            ${clipsHtml}
+          </div>
+        `;
+
+        wrap.querySelectorAll(".clip-box").forEach(box => {
+          box.onclick = () => {
+            const cIdx = parseInt(box.dataset.clip, 10);
+            openClipModal(pageObj, pageObj.clips[cIdx], cIdx);
+          };
+        });
+      } else {
+        // Standalone Ad Slide
+        const adObj = slide.data;
+        const adEl = createAdElement(adObj, "");
+        const linkInfo = formatSmartLink(adObj.link);
+        const ctaText = linkInfo
+          ? (linkInfo.isExternal ? '<i class="fa-solid fa-arrow-up-right-from-square"></i> अधिक माहितीसाठी जाहिरातीवर क्लिक करा' : '<i class="fa-solid fa-phone"></i> संपर्क साधण्यासाठी जाहिरातीवर क्लिक करा')
+          : "";
+
+        wrap.innerHTML = `
+          <div class="page-header-strip">
+            <span><i class="fa-solid fa-bullhorn" style="color:var(--primary);"></i> <strong>विशेष जाहिरात</strong></span>
+            <span>पुढील पानासाठी उजव्या बाणावर क्लिक करा</span>
+          </div>
+          <div class="ad-slide-body" style="position:relative;">
+            ${floatButtonsHtml}
+          </div>
+        `;
+        const bodyDiv = wrap.querySelector(".ad-slide-body");
+        if (adEl) bodyDiv.appendChild(adEl);
+        if (ctaText) {
+          const hint = document.createElement("div");
+          hint.className = "ad-cta-hint";
+          hint.innerHTML = ctaText;
+          bodyDiv.appendChild(hint);
+        }
+      }
 
       container.appendChild(wrap);
-
-      // या पानानंतर In-Page Ad असल्यास ती दाखवा
-      if (inPageMap[pageObj.page_number]) {
-        const adEl = createAdElement(inPageMap[pageObj.page_number], "inpage-ad-wrap", true);
-        if (adEl) container.appendChild(adEl);
-      }
     });
 
     if (!scrollAllMode) window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function selectPage(idx) {
-    currentPageIdx = idx;
+  function selectSlide(idx) {
+    if (idx < 0 || idx >= slides.length) return;
+    currentSlideIdx = idx;
     if (scrollAllMode) {
       scrollAllMode = false;
       document.getElementById("viewModeBtn").classList.remove("active-mode");
@@ -475,10 +673,10 @@
     renderReader();
   }
 
-  function goPage(delta) {
-    const next = currentPageIdx + delta;
-    if (next >= 0 && next < currentIssue.pages.length) {
-      currentPageIdx = next;
+  function goSlide(delta) {
+    const next = currentSlideIdx + delta;
+    if (next >= 0 && next < slides.length) {
+      currentSlideIdx = next;
       renderReader();
     }
   }
@@ -491,7 +689,68 @@
 
   function showEmpty(msg) {
     document.getElementById("thumbBar").innerHTML = "";
-    document.getElementById("readerContainer").innerHTML = `<div class="empty-state"><h3>${msg}</h3></div>`;
+    document.getElementById("readerContainer").innerHTML = `
+      <div class="empty-state">
+        <i class="fa-regular fa-newspaper fa-2x" style="margin-bottom:10px;"></i>
+        <h3>${msg}</h3>
+      </div>`;
+  }
+
+  /* ================= CLIENT-SIDE PDF DOWNLOAD (WITHOUT ADS) ================= */
+  async function downloadFullPdf() {
+    if (!currentIssue || !currentIssue.pages || !currentIssue.pages.length) return;
+    const btn = document.getElementById("pdfDownloadBtn");
+    const origHtml = btn.innerHTML;
+    btn.disabled = true;
+
+    try {
+      const { jsPDF } = window.jspdf;
+      const pages = currentIssue.pages;
+      const v = currentIssue.updated_at || 1;
+      let pdf = null;
+
+      for (let i = 0; i < pages.length; i++) {
+        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> <span>${i + 1}/${pages.length}</span>`;
+        const imgUrl = `${pages[i].image_url}?v=${v}`;
+        const img = await loadCorsImage(imgUrl);
+
+        // WebP ला JPEG मध्ये रूपांतरित करा (jsPDF साठी सर्वोत्तम)
+        const canvas = document.createElement("canvas");
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        const jpegData = canvas.toDataURL("image/jpeg", 0.85);
+
+        const orientation = img.naturalWidth > img.naturalHeight ? "l" : "p";
+        if (!pdf) {
+          pdf = new jsPDF({ orientation, unit: "px", format: [img.naturalWidth, img.naturalHeight] });
+        } else {
+          pdf.addPage([img.naturalWidth, img.naturalHeight], orientation);
+        }
+        pdf.addImage(jpegData, "JPEG", 0, 0, img.naturalWidth, img.naturalHeight);
+      }
+
+      const fileName = `${PAPER_NAME} ${formatDateMr(currentIssue.date)}.pdf`;
+      pdf.save(fileName);
+    } catch (e) {
+      alert("PDF तयार करताना अडचण आली. कृपया पुन्हा प्रयत्न करा.");
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = origHtml;
+    }
+  }
+
+  function loadCorsImage(url) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = url;
+    });
   }
 
   /* ================= NEWS CLIP CROP + WATERMARK + SHARE ================= */
@@ -502,11 +761,10 @@
 
     modal.classList.add("open");
     loadingMsg.style.display = "block";
-    loadingMsg.textContent = "बातमी तयार होत आहे...";
+    loadingMsg.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> बातमी तयार होत आहे...';
     resultImg.style.display = "none";
     activeClipBlob = null;
 
-    // Deep Link तयार करा
     const url = new URL(location.href);
     url.searchParams.set("date", currentIssue.date);
     url.searchParams.set("cat", currentIssue.cat_id);
@@ -515,7 +773,6 @@
     activeClipUrl = url.toString();
     activeClipMeta = { page: pageObj.page_number, clipIdx };
 
-    // CORS-enabled इमेज लोड करून Canvas वर क्रॉप + वॉटरमार्क लावा
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
@@ -531,11 +788,9 @@
       canvas.height = Math.round(sh + headerH + pad * 2);
       const ctx = canvas.getContext("2d");
 
-      // पांढरा बॅकग्राउंड
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // वरची वॉटरमार्क पट्टी
       ctx.fillStyle = "#b91c1c";
       ctx.fillRect(0, 0, canvas.width, headerH);
 
@@ -549,7 +804,6 @@
       const tw = ctx.measureText(rightText).width;
       ctx.fillText(rightText, canvas.width - tw - 14, headerH / 2);
 
-      // क्रॉप केलेली बातमी मध्यभागी काढा
       const offsetX = (canvas.width - sw) / 2;
       ctx.drawImage(img, sx, sy, sw, sh, offsetX, headerH + pad, sw, sh);
 
@@ -574,7 +828,7 @@
     if (!activeClipBlob) return;
     const a = document.createElement("a");
     a.href = URL.createObjectURL(activeClipBlob);
-    a.download = `${currentIssue.date}-page${activeClipMeta.page}-news.jpg`;
+    a.download = `${PAPER_NAME}-${currentIssue.date}-page${activeClipMeta.page}.jpg`;
     a.click();
   }
 
@@ -589,7 +843,6 @@
         } catch {}
       }
     }
-    // Fallback: थेट WhatsApp वर लिंक शेअर करा
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank");
   }
 
@@ -602,12 +855,11 @@
     }
   }
 
-  /* ================= CUSTOM ADS ENGINE (TEL / URL / POPUP / BOTTOM) ================= */
+  /* ================= CUSTOM ADS HELPER ================= */
   function formatSmartLink(rawLink) {
     if (!rawLink) return null;
     const cleaned = rawLink.trim();
     if (!cleaned) return null;
-    // जर फक्त नंबर (+91, स्पेस, डॅशसह) असेल तर tel: लावा
     if (/^[\+\d\s\-]{7,16}$/.test(cleaned)) {
       return { href: `tel:${cleaned.replace(/[\s\-]/g, "")}`, isExternal: false };
     }
@@ -615,22 +867,15 @@
     return { href: url, isExternal: true };
   }
 
-  function createAdElement(adObj, wrapperClass, showLabel = false) {
+  function createAdElement(adObj, wrapperClass) {
     if (!adObj || !adObj.active || !adObj.image) return null;
     const v = adsData.updated_at || 1;
     const wrap = document.createElement("div");
     if (wrapperClass) wrap.className = wrapperClass;
 
-    if (showLabel) {
-      const lbl = document.createElement("small");
-      lbl.textContent = "जाहिरात";
-      wrap.appendChild(lbl);
-    }
-
     const img = document.createElement("img");
     img.src = `${adObj.image}?v=${v}`;
     img.alt = "जाहिरात";
-    img.onerror = () => { wrap.style.display = "none"; };
 
     const linkInfo = formatSmartLink(adObj.link);
     if (linkInfo) {
@@ -646,33 +891,6 @@
       wrap.appendChild(img);
     }
     return wrap;
-  }
-
-  function initBottomAndPopupAds() {
-    // 1. Bottom Banner Ad
-    if (adsData.bottom_banner && adsData.bottom_banner.active) {
-      const el = createAdElement(adsData.bottom_banner, "");
-      if (el) {
-        document.getElementById("bottomBannerContent").appendChild(el);
-        document.getElementById("bottomBannerAd").style.display = "block";
-      }
-    }
-
-    // 2. Popup Ad (Delay & Repeat Minutes)
-    const p = adsData.popup;
-    if (p && p.active && p.image) {
-      const lastClosed = Number(localStorage.getItem("epaper_popup_closed_at") || 0);
-      const repeatMs = (p.repeat_minutes || 30) * 60 * 1000;
-      if (Date.now() - lastClosed >= repeatMs) {
-        setTimeout(() => {
-          const el = createAdElement(p, "");
-          if (el) {
-            document.getElementById("popupAdContent").appendChild(el);
-            document.getElementById("popupAdModal").classList.add("open");
-          }
-        }, (p.delay_seconds ?? 5) * 1000);
-      }
-    }
   }
 
   function closePopupAd() {
