@@ -1,0 +1,47 @@
+{
+  "popup": {
+    "active": true,
+    "image": "ads/popup.webp",
+    "link": "https://explorekonkan.in/",
+    "delay_seconds": 7,
+    "repeat_minutes": 3
+  },
+  "bottom_banner": {
+    "active": true,
+    "image": "ads/bottom-banner.webp",
+    "link": "https://www.youtube.com/@KokansadLiveNews/videos"
+  },
+  "in_page": [
+    {
+      "slot": 1,
+      "active": true,
+      "image": "ads/inpage-1.webp",
+      "link": "9120120191"
+    },
+    {
+      "slot": 2,
+      "active": true,
+      "image": "ads/inpage-2.webp",
+      "link": "https://explorekonkan.in/"
+    },
+    {
+      "slot": 3,
+      "active": true,
+      "image": "ads/inpage-3.webp",
+      "link": ""
+    },
+    {
+      "slot": 4,
+      "active": false,
+      "image": "ads/inpage-4.webp",
+      "link": ""
+    },
+    {
+      "slot": 5,
+      "active": false,
+      "image": "ads/inpage-5.webp",
+      "link": ""
+    }
+  ],
+  "updated_at": 1795848340
+}
