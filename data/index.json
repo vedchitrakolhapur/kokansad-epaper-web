@@ -1,5 +1,14 @@
 [
   {
+    "id": "2026-11-28_vishesh",
+    "date": "2026-11-28",
+    "cat_id": "vishesh",
+    "cat_name": "वर्धापन विशेषांक",
+    "pages": 10,
+    "repo": "kokansad-epaper-media-2026",
+    "updated_at": 1795863733
+  },
+  {
     "id": "2026-11-28_main",
     "date": "2026-11-28",
     "cat_id": "main",
