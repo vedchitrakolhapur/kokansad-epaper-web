@@ -1,0 +1,14 @@
+{
+  "categories": [
+    {
+      "id": "main",
+      "name": "दैनिक कोकणसाद (मुख्य अंक)",
+      "is_default": true
+    },
+    {
+      "id": "vishesh",
+      "name": "वर्धापन विशेषांक",
+      "is_default": false
+    }
+  ]
+}
