@@ -269,5 +269,150 @@
         "clips": []
       }
     ]
+  },
+  "2026-11-29_main": {
+    "id": "2026-11-29_main",
+    "date": "2026-11-29",
+    "cat_id": "main",
+    "cat_name": "दैनिक कोकणसाद (मुख्य अंक)",
+    "repo": "kokansad-epaper-media-2026",
+    "updated_at": 1795922187,
+    "total_pages": 13,
+    "pages": [
+      {
+        "page_number": 1,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-1.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-1.webp",
+        "clips": [
+          {
+            "x": 14.84,
+            "y": 16.22,
+            "width": 84.26,
+            "height": 22.71
+          },
+          {
+            "x": 14.63,
+            "y": 38.92,
+            "width": 35.22,
+            "height": 21.48
+          },
+          {
+            "x": 1.24,
+            "y": 27.54,
+            "width": 13.7,
+            "height": 33.64
+          },
+          {
+            "x": 62.13,
+            "y": 61.09,
+            "width": 36,
+            "height": 14
+          },
+          {
+            "x": 1.5,
+            "y": 74.63,
+            "width": 72.39,
+            "height": 23.37
+          },
+          {
+            "x": 50.34,
+            "y": 39.33,
+            "width": 48.52,
+            "height": 21.4
+          },
+          {
+            "x": 14.29,
+            "y": 60.67,
+            "width": 48,
+            "height": 13.92
+          },
+          {
+            "x": 73.93,
+            "y": 75.37,
+            "width": 25.3,
+            "height": 22.71
+          }
+        ]
+      },
+      {
+        "page_number": 2,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-2.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-2.webp",
+        "clips": [
+          {
+            "x": 73.4,
+            "y": 5.32,
+            "width": 24.91,
+            "height": 30.43
+          }
+        ]
+      },
+      {
+        "page_number": 3,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-3.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-3.webp",
+        "clips": []
+      },
+      {
+        "page_number": 4,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-4.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-4.webp",
+        "clips": []
+      },
+      {
+        "page_number": 5,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-5.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-5.webp",
+        "clips": []
+      },
+      {
+        "page_number": 6,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-6.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-6.webp",
+        "clips": []
+      },
+      {
+        "page_number": 7,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-7.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-7.webp",
+        "clips": []
+      },
+      {
+        "page_number": 8,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-8.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-8.webp",
+        "clips": []
+      },
+      {
+        "page_number": 9,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-9.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-9.webp",
+        "clips": []
+      },
+      {
+        "page_number": 10,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-10.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-10.webp",
+        "clips": []
+      },
+      {
+        "page_number": 11,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-11.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-11.webp",
+        "clips": []
+      },
+      {
+        "page_number": 12,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-12.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-12.webp",
+        "clips": []
+      },
+      {
+        "page_number": 13,
+        "image_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/page-13.webp",
+        "thumb_url": "https://cdn.jsdelivr.net/gh/vedchitrakolhapur/kokansad-epaper-media-2026@main/2026-11-29/main/thumb-13.webp",
+        "clips": []
+      }
+    ]
   }
 }
